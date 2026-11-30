@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>FitKos – Cari Kos Dekat Tujuanmu</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@700;800&family=Plus+Jakarta+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<nav>
+  <a class="logo" href="#top"><i></i>FitKos</a>
+  <a class="l" href="#cari">Cari kos</a>
+  <span id="nav"></span>
+</nav>
+
+<main id="home">
+<header class="hero" id="top">
+  <div>
+    <h1>Kos nyaman, <span>dekat tujuanmu.</span></h1>
+    <p>Ketik kampus, kantor, stasiun, atau alamat tujuan. FitKos mengurutkan kos dari yang terdekat dan menampilkannya di peta.</p>
+    <form class="search" id="hs"><input id="hq" placeholder="Mau ke mana? Kampus, kantor, stasiun…" aria-label="Tujuan"><button class="btn" type="button" id="geo" title="Pakai lokasiku">📍</button><button class="btn dark">Cari</button></form>
+    <div class="stats"><div><b id="s1">0</b><small>kos terverifikasi</small></div><div><b id="s2">0</b><small>kamar tersedia</small></div><div><b>Bebas</b><small>pilih tujuan sendiri</small></div></div>
+  </div>
+  <div class="art" aria-hidden="true">
+    <svg viewBox="0 0 500 500">
+      <rect x="10" y="10" width="480" height="480" rx="40" fill="#e8eefb"/>
+      <g stroke="#fff" stroke-width="16" fill="none" stroke-linecap="round"><path d="M10 160H490M10 330H490M140 10V490M340 10V490"/><path d="M10 440 C150 300 300 380 490 60"/></g>
+      <rect x="170" y="190" width="140" height="110" rx="18" fill="#c9f2ec"/>
+      <path class="draw" d="M90 400 C150 330 190 330 250 270 S350 200 400 130" stroke="#ff9f1c" stroke-width="6" fill="none" stroke-linecap="round"/>
+      <path class="route" d="M90 400 C150 330 190 330 250 270 S350 200 400 130" stroke="#1b2559" stroke-width="2" fill="none" opacity=".35"/>
+      <g class="pulse"><circle cx="400" cy="130" r="22" fill="#14b8a6" opacity=".5"/></g>
+      <g class="pin" style="animation-delay:.3s"><path d="M400 150c-26-30-26-62 0-62s26 32 0 62z" fill="#14b8a6"/><circle cx="400" cy="112" r="9" fill="#fff"/></g>
+      <text x="400" y="70" text-anchor="middle" font-family="Plus Jakarta Sans" font-weight="700" font-size="16" fill="#1b2559">Tujuan</text>
+      <g class="pin" style="animation-delay:.9s"><path d="M90 420c-22-26-22-54 0-54s22 28 0 54z" fill="#ff9f1c"/><circle cx="90" cy="394" r="8" fill="#fff"/></g>
+      <g class="pin" style="animation-delay:1.2s"><path d="M200 130c-18-22-18-46 0-46s18 24 0 46z" fill="#1b2559"/></g>
+      <g class="pin" style="animation-delay:1.5s"><path d="M420 400c-18-22-18-46 0-46s18 24 0 46z" fill="#1b2559"/></g>
+      <circle r="9" fill="#1b2559" stroke="#fff" stroke-width="3"><animateMotion dur="6s" begin="2.4s" repeatCount="indefinite" path="M90 400 C150 330 190 330 250 270 S350 200 400 130"/></circle>
+      <g transform="translate(120 440)"><rect width="130" height="34" rx="17" fill="#fff"/><text x="65" y="22" text-anchor="middle" font-family="Plus Jakarta Sans" font-weight="700" font-size="13" fill="#1b2559">Rp1.500.000/bln</text></g>
+    </svg>
+  </div>
+</header>
+
+<section id="cari">
+  <div class="sec-h"><h2 id="sh">Semua kos</h2>
+    <div class="filters">
+      <input id="tuj" placeholder="Tujuan: kampus, kantor, alamat…" aria-label="Tujuan" style="min-width:230px"><button class="btn sm" id="tb" type="button">Cari terdekat</button><button class="btn ghost sm" id="geo2" type="button">📍 Lokasi saya</button><button class="btn ghost sm hide" id="clr" type="button">Hapus tujuan</button><input id="q" placeholder="Filter nama kos…" aria-label="Filter">
+      <select id="fj" aria-label="Jenis"><option value="">Semua jenis</option><option>Putra</option><option>Putri</option><option>Campur</option></select>
+      <select id="fh" aria-label="Harga"><option value="0">Semua harga</option><option value="1000000">≤ Rp1 juta</option><option value="1500000">≤ Rp1,5 juta</option><option value="2000000">≤ Rp2 juta</option></select>
+    </div></div>
+  <div class="car"><button class="nv" id="pv" aria-label="Sebelumnya">‹</button><div class="track" id="list"></div><button class="nv" id="nx" aria-label="Berikutnya">›</button></div>
+  <div class="mapwrap"><aside class="sel" id="sel"></aside><div id="map"></div></div>
+</section>
+</main>
+
+<main class="dash hide" id="dash"></main>
+<footer>© 2026 FitKos – Market Entry Strategy · Kelompok 2</footer>
+<div id="mod"></div>
+<div class="cbar hide" id="cbar"><span id="cn"></span><button class="btn sm" onclick="compare()">Bandingkan</button><button class="btn ghost sm" style="color:#fff;border-color:#fff" onclick="rst()">Reset</button></div>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script>
+const $=s=>document.querySelector(s), rp=n=>'Rp'+Number(n).toLocaleString('id-ID');
+const ld=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}};
+const sv=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch{toast('Penyimpanan penuh, pakai foto lebih sedikit')}};
+const toast=m=>{const t=document.createElement('div');t.className='toast';t.textContent=m;document.body.append(t);setTimeout(()=>t.remove(),2600)};
+let DEST=null,dm=null;
+const im=n=>'img/omakos-'+n+'.jpg';
+
+/* ---------- data awal ---------- */
+if(ld('fk_v')!==4){
+ sv('fk_v',4);
+ sv('fk_users',[
+  {id:1,nama:'Admin FitKos',email:'admin@fitkos.id',pw:'admin123',role:'admin'},
+  {id:2,nama:'Bu Hanafi',email:'pemilik@fitkos.id',pw:'pemilik123',role:'pemilik'},
+  {id:3,nama:'Andi',email:'user@fitkos.id',pw:'user123',role:'user'}]);
+ const b={owner:2,status:'ok',avail:true,wa:'6281234567890',foto:[]};
+ sv('fk_kos',[
+  {...b,id:1,nama:'Kost Putra Keputih Omakos 48 Hanafi',jenis:'Putra',harga:1500000,lat:-7.2937,lng:112.8008,rating:4.8,
+   alamat:'Jl. Marina Emas Barat V No.48, RT.002/RW.06, Keputih, Kec. Sukolilo, Surabaya, Jawa Timur 60111',
+   desk:'Salah satu opsi kos eksklusif di kompleks Bumi Marina Emas dengan bangunan modern dan terawat. Lingkungan blok perumahan yang tenang dan rapi, akses 24 jam (Senin–Sabtu).',
+   fas:['Kasur','Lemari','Parkir motor','Balkon','Akses 24 jam'],biaya:{listrik:150000,air:50000,parkir:0,internet:50000,laundry:100000,transport:0},foto:['depan','kamar','tangga','parkir','balkon'].map(im)},
+  {...b,id:2,nama:'Kos Putri Dahlia',jenis:'Putri',harga:1500000,lat:-7.2845,lng:112.7935,rating:4.9,alamat:'Dekat Gerbang ITS, Keputih',desk:'Kos putri dengan kamar luas dan interior estetik.',fas:['AC','KM dalam','Water heater','Wifi'],biaya:{listrik:200000,air:30000,parkir:50000,internet:0,laundry:150000,transport:50000},skor:{kamar:95,wifi:78,lingk:85,malam:70}},
+  {...b,id:3,nama:'Kos Robani',jenis:'Campur',harga:1500000,lat:-7.2790,lng:112.7960,rating:4.8,alamat:'Sekitar Kampus ITS',desk:'Kos dekat kampus dengan internet termasuk sewa.',fas:['AC','Springbed','Meja','Wifi 50 Mbps'],biaya:{listrik:150000,air:0,parkir:0,internet:0,laundry:0,transport:0},skor:{kamar:92,wifi:96,lingk:95,malam:90}},
+  {...b,id:4,nama:'Kos Melati',jenis:'Putri',harga:1200000,lat:-7.2872,lng:112.7990,rating:4.6,alamat:'Keputih, Sukolilo',desk:'Kos hemat dengan akses gerbang mandiri.',fas:['Kipas','KM luar','WiFi voucher','Parkir terbuka'],biaya:{listrik:180000,air:50000,parkir:0,internet:40000,laundry:150000,transport:50000},skor:{kamar:72,wifi:68,lingk:88,malam:92}},
+  {...b,id:5,nama:'Kos Srikandi',jenis:'Putri',harga:1700000,lat:-7.2810,lng:112.8030,rating:4.6,alamat:'Sukolilo, Surabaya',desk:'Kos putri fasilitas lengkap.',fas:['AC','Wifi','Dapur'],biaya:{listrik:150000,air:50000,parkir:0,internet:0,laundry:100000,transport:0}}]);
+}
+const kos=()=>ld('fk_kos',[]), users=()=>ld('fk_users',[]), me=()=>ld('fk_me',null), favs=()=>ld('fk_fav',[]);
+const km=(a,b,c,d)=>{const r=x=>x*Math.PI/180,h=Math.sin(r(c-a)/2)**2+Math.cos(r(a))*Math.cos(r(c))*Math.sin(r(d-b)/2)**2;return 12742*Math.asin(Math.sqrt(h))};
+const dk=k=>DEST?km(k.lat,k.lng,DEST.lat,DEST.lng):0,walk=k=>Math.max(1,Math.round(dk(k)*12)),jarak=k=>`${dk(k).toFixed(1)} km · ≈ ${walk(k)} menit jalan`;
+const bg=k=>k.foto[0]?`style="background-image:url('${k.foto[0]}')"`:'';
+
+/* ---------- peta & daftar ---------- */
+const map=L.map('map',{scrollWheelZoom:false}).setView([-7.288,112.80],14);
+L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{attribution:'© OpenStreetMap'}).addTo(map);
+const lay=L.layerGroup().addTo(map), mks={};
+
+function card(k){const f=favs().includes(k.id);
+ return `<article class="card" data-id="${k.id}"><div class="ph" ${bg(k)}>${k.foto[0]?'':'🏠'}</div><div>
+ <button class="heart" data-f="${k.id}" aria-label="Favorit">${f?'❤️':'🤍'}</button><h3>${k.nama}</h3>
+ <div class="meta">📍 ${DEST?jarak(k):k.alamat.slice(0,38)+'…'} · ⭐ ${k.rating}</div>
+ <div class="chips"><span class="chip">${k.jenis}</span>${k.fas.slice(0,3).map(x=>`<span class="chip">${x}</span>`).join('')}</div>
+ <div class="price">${rp(k.harga)}<small>/bulan</small> <span class="tag ${k.avail?'ok':'no'}">${k.avail?'Tersedia':'Penuh'}</span></div></div></article>`}
+
+function render(fit){
+ const q=$('#q').value.toLowerCase(),j=$('#fj').value,h=+$('#fh').value;
+ const a=kos().filter(k=>k.status==='ok'&&(!j||k.jenis===j)&&(!h||k.harga<=h)&&(k.nama+k.alamat).toLowerCase().includes(q)).sort((x,y)=>DEST?dk(x)-dk(y):0);
+ $('#list').innerHTML=a.length?a.map(kcard).join(''):'<div class="empty">Belum ada kos yang cocok. Coba ubah filter.</div>';
+ lay.clearLayers();
+ a.forEach(k=>{const m=L.marker([k.lat,k.lng],{icon:L.divIcon({className:'',html:`<div class="mk" id="m${k.id}">${rp(k.harga/1000)}rb</div>`,iconSize:[70,26],iconAnchor:[35,13]})}).addTo(lay);
+  m.on('click',()=>detail(k.id));m.on('mouseover',()=>{hl(k.id,1);selK(k.id)});m.on('mouseout',()=>hl(k.id,0))});
+ $('#sh').textContent=DEST?'Kos terdekat dari '+DEST.nama:'Semua kos';$('#clr').classList.toggle('hide',!DEST);
+ if(fit){const p=a.slice(0,DEST?5:99).map(k=>[k.lat,k.lng]);if(DEST)p.push([DEST.lat,DEST.lng]);if(p.length)map.fitBounds(p,{padding:[50,50],maxZoom:16})}
+ selK(a[0]?.id);
+ const all=kos().filter(k=>k.status==='ok');
+ $('#s1').textContent=all.length;$('#s2').textContent=all.filter(k=>k.avail).length*3;
+}
+function hl(id,on){document.getElementById('m'+id)?.classList.toggle('on',!!on);document.querySelector(`.kc[data-id="${id}"]`)?.classList.toggle('on',!!on)}
+['#q','#fj','#fh'].forEach(s=>$(s).addEventListener('input',()=>render()));
+$('#hs').onsubmit=e=>{e.preventDefault();$('#tuj').value=$('#hq').value;cari($('#hq').value);location.hash='cari'};
+async function cari(t){t=t.trim();if(!t)return;toast('Mencari "'+t+'"…');try{const r=await(await fetch('https://nominatim.openstreetmap.org/search?format=json&limit=1&q='+encodeURIComponent(t))).json();if(!r[0]){toast('Tujuan tidak ditemukan, coba kata lain');return}setDest(+r[0].lat,+r[0].lon,t)}catch{toast('Gagal mencari, cek koneksi internet')}}
+function setDest(lat,lng,nama){DEST={lat,lng,nama};dm&&map.removeLayer(dm);dm=L.layerGroup([L.marker([lat,lng],{icon:L.divIcon({className:'',html:'<div class="campus"></div>',iconSize:[22,22]})}).bindTooltip(nama,{permanent:true,direction:'top',offset:[0,-8]}),L.circle([lat,lng],{radius:2000,color:'#14b8a6',weight:1.5,dashArray:'6 8',fillOpacity:.05})]).addTo(map);render(1)}
+function geo(){navigator.geolocation?.getCurrentPosition(p=>setDest(p.coords.latitude,p.coords.longitude,'lokasimu'),()=>toast('Izin lokasi ditolak'))}
+$('#tb').onclick=()=>cari($('#tuj').value);$('#tuj').onkeydown=e=>e.key==='Enter'&&cari(e.target.value);$('#geo').onclick=$('#geo2').onclick=geo;
+$('#clr').onclick=()=>{DEST=null;dm&&map.removeLayer(dm);dm=null;$('#tuj').value='';render(1)};
+document.addEventListener('click',e=>{
+ const f=e.target.closest('[data-f]');
+ if(f){e.stopPropagation();let a=favs();const i=+f.dataset.f;a=a.includes(i)?a.filter(x=>x!==i):[...a,i];sv('fk_fav',a);f.textContent=a.includes(i)?'❤️':'🤍';return}
+ if(e.target.closest('.cmpb'))return;const c=e.target.closest('.card[data-id],.kc[data-id]');if(c)detail(+c.dataset.id)});
+document.addEventListener('mouseover',e=>{const c=e.target.closest('.kc[data-id]');if(c){const k=kos().find(x=>x.id==c.dataset.id);hl(k.id,1);selK(k.id);map.panTo([k.lat,k.lng],{animate:true})}});
+document.addEventListener('mouseout',e=>{const c=e.target.closest('.kc[data-id]');if(c)hl(c.dataset.id,0)});
+
+/* ---------- modal ---------- */
+const tutup=()=>$('#mod').innerHTML='';
+const modal=(h,w)=>{$('#mod').innerHTML=`<div class="modal" onclick="if(event.target===this)tutup()"><div class="box ${w?'wide':''}"><button class="x" onclick="tutup()" aria-label="Tutup">×</button>${h}</div></div>`};
+function detail(id){const k=kos().find(x=>x.id===id);
+ const g=k.foto.length?`<div class="gal"><div class="big" style="background-image:url('${k.foto[0]}')"></div><div class="sm">${k.foto.slice(1,5).map(p=>`<div style="background-image:url('${p}')"></div>`).join('')}</div></div>`:'';
+ modal(`<h2>${k.nama}</h2><div class="meta">📍 ${k.alamat}</div>${g}
+ <div class="chips"><span class="chip">${k.jenis}</span>${k.fas.map(x=>`<span class="chip">${x}</span>`).join('')}</div><p>${k.desk}</p>
+ <div class="rows">${DEST?`<div><span>Dari ${DEST.nama}</span><b>${jarak(k)}</b></div>`:''}<div><span>Status</span><b>${k.avail?'Tersedia':'Penuh'}</b></div><div><span>Harga sewa</span><b class="price">${rp(k.harga)}/bulan</b></div></div>
+ <button class="btn" onclick="chat(${k.id})">💬 Chat di FitKos</button> <a class="btn ghost" style="display:inline-block;text-decoration:none" target="_blank" href="https://wa.me/${k.wa}?text=${encodeURIComponent('Halo, apakah kamar di '+k.nama+' masih kosong?')}">Atau lewat WhatsApp</a>`);
+ map.flyTo([k.lat,k.lng],16,{duration:1.2})}
+
+/* ---------- akun ---------- */
+function navUI(){const u=me();$('#nav').innerHTML=u?`<a href="#" onclick="dash();return false" class="l">Dashboard ${u.role}</a> <button class="btn ghost sm" onclick="logout()">Keluar (${u.nama.split(' ')[0]})</button>`:`<button class="btn" onclick="auth()">Masuk</button>`}
+function auth(t='in'){modal(`<h2>${t==='in'?'Masuk':'Daftar'}</h2>
+ <div class="tabs"><button class="${t==='in'?'on':''}" onclick="auth('in')">Masuk</button><button class="${t==='up'?'on':''}" onclick="auth('up')">Daftar</button></div>
+ <form onsubmit="return sub(event,'${t}')">${t==='up'?'<label>Nama lengkap<input name="nama" required></label><label>Daftar sebagai<select name="role"><option value="user">Pencari kos</option><option value="pemilik">Pemilik / pengelola kos</option></select></label>':''}
+ <label>Email<input name="email" type="email" required></label><label>Kata sandi<input name="pw" type="password" required minlength="6"></label><button class="btn">${t==='in'?'Masuk':'Buat akun'}</button></form>`)}
+function sub(e,t){e.preventDefault();const d=Object.fromEntries(new FormData(e.target));let us=users();
+ if(t==='up'){if(us.some(u=>u.email===d.email)){toast('Email sudah terdaftar');return false}us.push({id:Date.now(),...d});sv('fk_users',us);sv('fk_me',us.at(-1))}
+ else{const u=us.find(u=>u.email===d.email&&u.pw===d.pw);if(!u){toast('Email atau kata sandi salah');return false}sv('fk_me',u)}
+ tutup();navUI();toast('Selamat datang, '+me().nama);if(me().role!=='user')dash();return false}
+function logout(){localStorage.removeItem('fk_me');navUI();home();toast('Kamu sudah keluar')}
+function home(){$('#dash').classList.add('hide');$('#home').classList.remove('hide');setTimeout(()=>map.invalidateSize(),50)}
+
+/* ---------- dashboard ---------- */
+function dash(){const u=me();if(!u)return auth();
+ $('#home').classList.add('hide');const d=$('#dash');d.classList.remove('hide');scrollTo(0,0);
+ const all=kos(),mine=u.role==='pemilik'?all.filter(k=>k.owner===u.id):all;
+ const st=k=>k.status==='ok'?`<span class="tag ok">Terverifikasi</span>`:`<span class="tag pend">Menunggu</span>`;
+ let h=`<button class="btn ghost sm" onclick="home()">← Kembali ke beranda</button><h1 style="margin-top:14px">${{admin:'Panel Admin',pemilik:'Dashboard Pemilik Kos',user:'Favorit Saya'}[u.role]}</h1><p class="meta">Masuk sebagai ${u.nama} (${u.email})</p>`;
+ if(u.role==='user'){const f=all.filter(k=>favs().includes(k.id));h+=f.length?`<div class="list" style="max-width:520px;margin-top:16px">${f.map(card).join('')}</div>`:'<div class="empty">Belum ada favorit. Tekan 🤍 pada kos yang kamu suka.</div>'}
+ else{
+  h+=`<div class="kpis"><div class="kpi"><b>${mine.length}</b>Total kos</div><div class="kpi"><b>${mine.filter(k=>k.avail).length}</b>Tersedia</div><div class="kpi"><b>${mine.filter(k=>k.status!=='ok').length}</b>Menunggu verifikasi</div>${u.role==='admin'?`<div class="kpi"><b>${users().length}</b>Pengguna</div>`:''}</div>
+  <button class="btn" onclick="tambah()">+ Tambah kos</button>
+  <div class="tw"><table><tr><th>Kos</th><th>Jenis</th><th>Harga</th><th>Status</th><th>Aksi</th></tr>${mine.map(k=>`<tr><td><b>${k.nama}</b></td><td>${k.jenis}</td><td>${rp(k.harga)}</td><td>${st(k)} <span class="tag ${k.avail?'ok':'no'}">${k.avail?'Tersedia':'Penuh'}</span></td><td><button class="btn sm dark" onclick="tog(${k.id},'avail')">${k.avail?'Tandai penuh':'Tandai tersedia'}</button> ${u.role==='admin'&&k.status!=='ok'?`<button class="btn sm" onclick="tog(${k.id},'ok')">Setujui</button>`:''} <button class="btn sm red" onclick="del(${k.id})">Hapus</button></td></tr>`).join('')}</table></div>`;
+  if(u.role==='admin')h+=`<h2 style="margin-top:34px">Daftar pengguna</h2><div class="tw"><table><tr><th>Nama</th><th>Email</th><th>Peran</th></tr>${users().map(x=>`<tr><td>${x.nama}</td><td>${x.email}</td><td>${x.role}</td></tr>`).join('')}</table></div>`}
+ const th=[];msgs().forEach(m=>{const i=th.findIndex(x=>x.k===m.k&&x.u===m.u);i<0?th.push(m):th[i]=m});
+ const vis=th.filter(m=>u.role==='user'?m.u===u.id:mine.some(k=>k.id===m.k));
+ h+=`<h2 style="margin-top:34px">Pesan</h2>`+(vis.length?`<div class="tw"><table><tr><th>Kos</th><th>Percakapan</th><th>Pesan terakhir</th><th></th></tr>${vis.map(m=>`<tr><td>${kos().find(k=>k.id===m.k)?.nama||'-'}</td><td>${users().find(x=>x.id===m.u)?.nama||'-'}</td><td>${esc(m.x).slice(0,50)}</td><td><button class="btn sm dark" onclick="chat(${m.k},${m.u})">Buka</button></td></tr>`).join('')}</table></div>`:'<div class="empty">Belum ada pesan.</div>');
+ d.innerHTML=h}
+function tog(id,w){const a=kos().map(k=>k.id===id?(w==='ok'?{...k,status:'ok'}:{...k,avail:!k.avail}):k);sv('fk_kos',a);render();dash()}
+function del(id){if(confirm('Hapus kos ini?')){sv('fk_kos',kos().filter(k=>k.id!==id));render();dash()}}
+
+/* ---------- form tambah kos ---------- */
+let pk,pm,fotos=[];
+function tambah(){fotos=[];modal(`<h2>Tambah kos</h2><form onsubmit="return simpan(event)">
+ <label>Nama kos<input name="nama" required placeholder="Contoh: Kos Putri Melati"></label><label>Alamat lengkap<input name="alamat" required></label>
+ <label>Jenis<select name="jenis"><option>Putra</option><option>Putri</option><option>Campur</option></select></label>
+ <label>Harga per bulan (Rp)<input name="harga" type="number" min="100000" required></label><label>Nomor WhatsApp (628…)<input name="wa" required></label>
+ <label>Fasilitas (pisahkan koma)<input name="fas" placeholder="AC, Wifi, Laundry"></label><label>Deskripsi<textarea name="desk" rows="2"></textarea></label>
+ <p class="meta">Biaya tambahan per bulan (isi 0 bila sudah termasuk sewa)</p><div class="g3"><label>Listrik<input name="b_listrik" type="number" min="0" value="0"></label><label>Air<input name="b_air" type="number" min="0" value="0"></label><label>Parkir<input name="b_parkir" type="number" min="0" value="0"></label><label>Internet<input name="b_internet" type="number" min="0" value="0"></label><label>Laundry<input name="b_laundry" type="number" min="0" value="0"></label></div><label>Foto (maks. 5)<input type="file" accept="image/*" multiple onchange="pics(this)"></label>
+ <label>Klik peta untuk menandai lokasi<div id="pick"></div></label><button class="btn">Simpan kos</button></form>`);
+ pk=L.map('pick').setView(DEST?[DEST.lat,DEST.lng]:map.getCenter(),15);pm=null;L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png').addTo(pk);
+ pk.on('click',e=>{pm?pm.setLatLng(e.latlng):pm=L.marker(e.latlng).addTo(pk)})}
+function pics(i){[...i.files].slice(0,5).forEach(f=>{const r=new FileReader;r.onload=()=>{const m=new Image;m.onload=()=>{const c=document.createElement('canvas'),s=Math.min(1,800/m.width);c.width=m.width*s;c.height=m.height*s;c.getContext('2d').drawImage(m,0,0,c.width,c.height);fotos.push(c.toDataURL('image/jpeg',.7))};m.src=r.result};r.readAsDataURL(f)})}
+function simpan(e){e.preventDefault();if(!pm){toast('Klik peta untuk memilih lokasi kos');return false}
+ const d=Object.fromEntries(new FormData(e.target)),u=me(),ll=pm.getLatLng();
+ sv('fk_kos',[...kos(),{id:Date.now(),owner:u.id,nama:d.nama,alamat:d.alamat,jenis:d.jenis,harga:+d.harga,wa:d.wa,desk:d.desk,fas:d.fas.split(',').map(x=>x.trim()).filter(Boolean),foto:fotos,lat:ll.lat,lng:ll.lng,rating:'Baru',biaya:{listrik:+d.b_listrik||0,air:+d.b_air||0,parkir:+d.b_parkir||0,internet:+d.b_internet||0,laundry:+d.b_laundry||0,transport:0},avail:true,status:u.role==='admin'?'ok':'pending'}]);
+ tutup();render();dash();toast(u.role==='admin'?'Kos ditambahkan':'Kos dikirim, menunggu verifikasi admin');return false}
+
+/* ---------- carousel & peta ---------- */
+function kcard(k,i){const f=favs().includes(k.id);
+ return `<article class="kc" data-id="${k.id}" style="--i:${i}"><div class="kp" ${bg(k)}>${k.foto[0]?'':'<span class="ph0">🏠</span>'}<span class="tag ${k.avail?'ok':'no'}">${k.avail?'Tersedia':'Penuh'}</span><button class="heart" data-f="${k.id}" aria-label="Favorit">${f?'❤️':'🤍'}</button><div class="pr">${rp(k.harga)}<small>/bln</small></div><label class="cmpb"><input type="checkbox" data-c="${k.id}" ${cmp.includes(k.id)?'checked':''}>Bandingkan</label></div>
+ <div class="kb"><h3>${esc(k.nama)}</h3><div class="meta">📍 ${DEST?jarak(k):esc(k.alamat.slice(0,38))+'…'} · ⭐ ${k.rating}</div><div class="chips"><span class="chip">${k.jenis}</span>${k.fas.slice(0,3).map(x=>`<span class="chip">${esc(x)}</span>`).join('')}</div></div></article>`}
+function selK(id){const k=kos().find(x=>x.id===id),el=$('#sel');
+ if(!k){el.innerHTML='<h3>Peta lokasi</h3><p class="meta">Belum ada kos yang cocok.</p>';return}
+ el.innerHTML=`<small class="meta">KOS TERPILIH</small><h3>${esc(k.nama)}</h3><div class="meta">📍 ${DEST?jarak(k):esc(k.alamat.slice(0,50))}</div><div class="chips"><span class="chip">${k.jenis}</span>${k.fas.slice(0,4).map(x=>`<span class="chip">${esc(x)}</span>`).join('')}</div><div class="price">${rp(k.harga)}<small>/bulan</small></div><button class="btn sm" onclick="detail(${k.id})">Lihat detail</button><p class="meta">Arahkan kursor ke kartu atau pin untuk melihat lokasinya.</p>`}
+$('#pv').onclick=()=>$('#list').scrollBy({left:-320,behavior:'smooth'});$('#nx').onclick=()=>$('#list').scrollBy({left:320,behavior:'smooth'});
+
+/* ---------- bandingkan ---------- */
+const cmp=[];
+const BI=[['listrik','Listrik (AC/kipas/gadget)'],['air','Air & PAM'],['parkir','Parkir & keamanan'],['internet','Internet / WiFi'],['laundry','Laundry'],['transport','Transport harian']];
+const bi=(k,x)=>x==='transport'&&DEST?(dk(k)<=.7?0:Math.round(dk(k)*8)*5000):(k.biaya||{})[x]||0;
+const tot=k=>k.harga+BI.reduce((t,[x])=>t+bi(k,x),0);
+const skor=k=>{const s=k.skor||{},f=k.fas.join(' ').toLowerCase();return{kamar:s.kamar??Math.min(95,55+['ac','kasur','lemari','km dalam','springbed'].filter(x=>f.includes(x)).length*10),wifi:s.wifi??(f.includes('wifi')?80:40),lingk:s.lingk??70,malam:s.malam??(f.includes('24 jam')?90:70)}};
+const CR=[['jarak','Jarak & akses',30],['kamar','Kenyamanan kamar',25],['wifi','Kualitas WiFi',20],['lingk','Lingkungan & kuliner',15],['malam','Jam malam',10]];
+function topsis(a){const cr=CR.filter(c=>c[0]!=='jarak'||DEST),W=cr.reduce((t,c)=>t+c[2],0);
+ const X=a.map(k=>{const s=skor(k);s.jarak=DEST?Math.round(Math.max(30,100-dk(k)*15)):0;return cr.map(c=>s[c[0]])});
+ const nm=cr.map((_,j)=>Math.sqrt(X.reduce((t,r)=>t+r[j]**2,0))||1),V=X.map(r=>r.map((x,j)=>x/nm[j]*cr[j][2]/W));
+ const hi=cr.map((_,j)=>Math.max(...V.map(r=>r[j]))),lo=cr.map((_,j)=>Math.min(...V.map(r=>r[j])));
+ return a.map((k,i)=>{const p=Math.hypot(...V[i].map((v,j)=>v-hi[j])),m=Math.hypot(...V[i].map((v,j)=>v-lo[j]));return{k,x:X[i],c:m/((p+m)||1)}})}
+document.addEventListener('change',e=>{const c=e.target.closest('[data-c]');if(!c)return;const id=+c.dataset.c,i=cmp.indexOf(id);
+ if(c.checked){if(cmp.length>=3){c.checked=false;toast('Maksimal 3 kos');return}cmp.push(id)}else if(i>-1)cmp.splice(i,1);updBar()});
+function updBar(){$('#cbar').classList.toggle('hide',!cmp.length);$('#cn').textContent=cmp.length+'/3 kos dipilih'}
+function rst(){cmp.length=0;document.querySelectorAll('[data-c]').forEach(c=>c.checked=false);updBar()}
+function tabc(i){document.querySelectorAll('.cp').forEach((e,j)=>e.classList.toggle('hide',j!==i));document.querySelectorAll('.ctab button').forEach((e,j)=>e.classList.toggle('on',j===i))}
+function compare(){const a=cmp.map(id=>kos().find(k=>k.id===id)).filter(Boolean);if(a.length<2){toast('Pilih minimal 2 kos untuk dibandingkan');return}
+ const t=a.map(tot),best=t.indexOf(Math.min(...t)),cb=a.map(k=>k.harga).indexOf(Math.min(...a.map(k=>k.harga)));
+ const cell=f=>a.map((k,i)=>`<td class="${i===best?'bestc':''}">${f(k,i)}</td>`).join(''),mn=v=>v?rp(v):'<span class="free">Gratis</span>';
+ const rows=`<tr><td><b>Sewa kamar pokok</b></td>${cell(k=>rp(k.harga))}</tr>`+BI.map(([x,n])=>`<tr><td>${n}${x==='transport'?(DEST?' (dari '+esc(DEST.nama)+')':' (estimasi)'):''}</td>${cell(k=>mn(bi(k,x)))}</tr>`).join('')+`<tr class="tot"><td>TOTAL RIIL / BULAN</td>${cell((k,i)=>`${i===best?'<span class="badge">Paling efisien</span>':''}<b>${rp(t[i])}</b>${i!==best?`<small>+${rp(t[i]-t[best])} dari terbaik</small>`:''}`)}</tr>`;
+ const note=cb!==best?`<b>${esc(a[cb].nama)}</b> tampak termurah di harga dasar (${rp(a[cb].harga)}), tetapi total riilnya ${rp(t[cb])}/bulan. <b>${esc(a[best].nama)}</b> lebih hemat ${rp(t[cb]-t[best])} setelah biaya tersembunyi dihitung.`:`<b>${esc(a[best].nama)}</b> termurah di harga dasar sekaligus paling hemat secara total.`;
+ const r=topsis(a),rk=[...r].sort((p,q)=>q.c-p.c).map(o=>o.k.id),cr=CR.filter(c=>c[0]!=='jarak'||DEST);
+ const mx=r.map((o,i)=>{const n=rk.indexOf(o.k.id)+1;return `<div class="mc"><small class="meta">KANDIDAT 0${i+1}</small><h3>${esc(o.k.nama)}</h3>${cr.map((c,j)=>{const v=o.x[j],top=v===Math.max(...r.map(z=>z.x[j]));return `<div class="cr"><div><span>${c[1]} (${c[2]}%)</span><b>${v}/100</b></div><div class="bar"><i class="${top?'t':''}" style="width:${v}%"></i></div></div>`}).join('')}<div class="sc ${n===1?'r1':''}"><div><small>TOPSIS SCORE</small><b>${o.c.toFixed(3)}</b></div><span>Rank ${n}</span></div></div>`}).join('');
+ modal(`<h2>Bandingkan kos</h2><div class="tabs ctab"><button class="on" onclick="tabc(0)">Audit biaya riil</button><button onclick="tabc(1)">Matriks skor TOPSIS</button></div>
+ <div class="cp"><div class="tw"><table class="ct"><tr><th>Komponen</th>${a.map(k=>`<th>${esc(k.nama)}</th>`).join('')}</tr>${rows}</table></div><p class="hint" style="margin-top:12px;background:#eef6ff;color:#1e3a8a">💡 ${note}</p></div>
+ <div class="cp hide"><p class="meta">Bobot: jarak 30%, kamar 25%, WiFi 20%, lingkungan 15%, jam malam 10%.${DEST?'':' Jarak belum dinilai: isi tujuan di kolom pencarian untuk menambahkannya.'}</p><div class="mx">${mx}</div></div>`,1)}
+
+/* ---------- chat ---------- */
+const esc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const msgs=()=>ld('fk_msg',[]);
+function chat(kid,uid){const u=me();if(!u){auth();return}
+ if(uid===undefined){if(u.role!=='user'){toast('Masuk sebagai pencari kos untuk memulai chat');return}uid=u.id}
+ const k=kos().find(x=>x.id===kid),isO=u.role!=='user',lw=users().find(x=>x.id===uid),th=msgs().filter(m=>m.k===kid&&m.u===uid);
+ modal(`<h2>${isO?'Chat dengan '+esc(lw.nama):esc(k.nama)}</h2><div class="meta">${isO?esc(k.nama):'Pemilik membalas di sini. Mau lebih cepat? Lanjut lewat WhatsApp.'}</div>
+ <div class="chat" id="cb">${th.length?th.map(m=>`<div class="b ${m.f===(isO?'o':'u')?'me':''}">${esc(m.x)}<small>${new Date(m.t).toLocaleString('id-ID',{hour:'2-digit',minute:'2-digit',day:'numeric',month:'short'})}</small></div>`).join(''):'<div class="empty">Belum ada pesan. Tulis pertanyaanmu.</div>'}</div>
+ <form class="cf" onsubmit="return kirim(event,${kid},${uid})"><input name="t" placeholder="Tulis pesan…" required autocomplete="off" autofocus><button class="btn">Kirim</button></form>
+ <p style="margin-top:10px"><a class="btn ghost sm" style="text-decoration:none;display:inline-block" target="_blank" href="https://wa.me/${k.wa}?text=${encodeURIComponent('Halo, saya tanya soal '+k.nama)}">Lanjut via WhatsApp</a></p>`);
+ const c=$('#cb');c.scrollTop=c.scrollHeight}
+function kirim(e,kid,uid){e.preventDefault();const t=new FormData(e.target).get('t').trim();if(!t)return false;
+ sv('fk_msg',[...msgs(),{id:Date.now(),k:kid,u:uid,f:me().role==='user'?'u':'o',x:t,t:Date.now()}]);chat(kid,uid);return false}
+
+render(1);navUI();
+</script>
+</body>
+</html>
