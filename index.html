@@ -56,7 +56,7 @@
 </main>
 
 <main class="dash hide" id="dash"></main>
-<footer>© 2026 FitKos – Market Entry Strategy · Kelompok 2</footer>
+<footer>© 2026 FitKos. Platform pencari kos terdekat dari tujuanmu.</footer>
 <div id="mod"></div>
 <div class="cbar hide" id="cbar"><span id="cn"></span><button class="btn sm" onclick="compare()">Bandingkan</button><button class="btn ghost sm" style="color:#fff;border-color:#fff" onclick="rst()">Reset</button></div>
 
@@ -167,12 +167,17 @@ function dash(){const u=me();if(!u)return auth();
   h+=`<div class="kpis"><div class="kpi"><b>${mine.length}</b>Total kos</div><div class="kpi"><b>${mine.filter(k=>k.avail).length}</b>Tersedia</div><div class="kpi"><b>${mine.filter(k=>k.status!=='ok').length}</b>Menunggu verifikasi</div>${u.role==='admin'?`<div class="kpi"><b>${users().length}</b>Pengguna</div>`:''}</div>
   <button class="btn" onclick="tambah()">+ Tambah kos</button>
   <div class="tw"><table><tr><th>Kos</th><th>Jenis</th><th>Harga</th><th>Status</th><th>Aksi</th></tr>${mine.map(k=>`<tr><td><b>${k.nama}</b></td><td>${k.jenis}</td><td>${rp(k.harga)}</td><td>${st(k)} <span class="tag ${k.avail?'ok':'no'}">${k.avail?'Tersedia':'Penuh'}</span></td><td><button class="btn sm dark" onclick="tog(${k.id},'avail')">${k.avail?'Tandai penuh':'Tandai tersedia'}</button> ${u.role==='admin'&&k.status!=='ok'?`<button class="btn sm" onclick="tog(${k.id},'ok')">Setujui</button>`:''} <button class="btn sm red" onclick="del(${k.id})">Hapus</button></td></tr>`).join('')}</table></div>`;
-  if(u.role==='admin')h+=`<h2 style="margin-top:34px">Daftar pengguna</h2><div class="tw"><table><tr><th>Nama</th><th>Email</th><th>Peran</th></tr>${users().map(x=>`<tr><td>${x.nama}</td><td>${x.email}</td><td>${x.role}</td></tr>`).join('')}</table></div>`}
+  if(u.role==='admin')h+=`<h2 style="margin-top:34px">Daftar pengguna</h2><div class="tw"><table><tr><th>Nama</th><th>Email</th><th>Peran</th><th>Aksi</th></tr>${users().map(x=>`<tr><td>${esc(x.nama)}</td><td>${esc(x.email)}</td><td>${x.role}</td><td>${x.role==='admin'?'—':`<button class="btn sm red" onclick="delU(${x.id})">Hapus akun</button>`}</td></tr>`).join('')}</table></div>`}
  const th=[];msgs().forEach(m=>{const i=th.findIndex(x=>x.k===m.k&&x.u===m.u);i<0?th.push(m):th[i]=m});
  const vis=th.filter(m=>u.role==='user'?m.u===u.id:mine.some(k=>k.id===m.k));
- h+=`<h2 style="margin-top:34px">Pesan</h2>`+(vis.length?`<div class="tw"><table><tr><th>Kos</th><th>Percakapan</th><th>Pesan terakhir</th><th></th></tr>${vis.map(m=>`<tr><td>${kos().find(k=>k.id===m.k)?.nama||'-'}</td><td>${users().find(x=>x.id===m.u)?.nama||'-'}</td><td>${esc(m.x).slice(0,50)}</td><td><button class="btn sm dark" onclick="chat(${m.k},${m.u})">Buka</button></td></tr>`).join('')}</table></div>`:'<div class="empty">Belum ada pesan.</div>');
+ h+=u.role==='admin'?'':`<h2 style="margin-top:34px">Pesan</h2>`+(vis.length?`<div class="tw"><table><tr><th>Kos</th><th>Percakapan</th><th>Pesan terakhir</th><th></th></tr>${vis.map(m=>`<tr><td>${kos().find(k=>k.id===m.k)?.nama||'-'}</td><td>${users().find(x=>x.id===m.u)?.nama||'-'}</td><td>${esc(m.x).slice(0,50)}</td><td><button class="btn sm dark" onclick="chat(${m.k},${m.u})">Buka</button></td></tr>`).join('')}</table></div>`:'<div class="empty">Belum ada pesan.</div>');
  d.innerHTML=h}
 function tog(id,w){const a=kos().map(k=>k.id===id?(w==='ok'?{...k,status:'ok'}:{...k,avail:!k.avail}):k);sv('fk_kos',a);render();dash()}
+function delU(id){const x=users().find(u=>u.id===id);if(!x||x.role==='admin')return;
+ if(!confirm('Hapus akun '+x.nama+'?'+(x.role==='pemilik'?' Semua kos milik akun ini ikut dihapus.':'')))return;
+ const ids=kos().filter(k=>k.owner===id).map(k=>k.id);
+ sv('fk_users',users().filter(u=>u.id!==id));sv('fk_kos',kos().filter(k=>k.owner!==id));
+ sv('fk_msg',msgs().filter(m=>m.u!==id&&!ids.includes(m.k)));render();dash();toast('Akun dihapus')}
 function del(id){if(confirm('Hapus kos ini?')){sv('fk_kos',kos().filter(k=>k.id!==id));render();dash()}}
 
 /* ---------- form tambah kos ---------- */
